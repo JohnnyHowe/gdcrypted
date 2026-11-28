@@ -4,7 +4,34 @@ Easily compile and export **encrypted** Godot projects.
 
 ## Usage
 
+Run `src/compile_and_export.py`
+
+```bash
+$ python src/compile_and_export.py --help
+usage: compile_and_export.py [-h] [--pause-before-export | --no-pause-before-export] [--compile-option COMPILE_OPTION]
+                             [--preset-field-override PRESET_FIELD_OVERRIDE] [--preset-option-override PRESET_OPTION_OVERRIDE]
+                             project_path preset_name
+
+positional arguments:
+  project_path
+  preset_name
+
+options:
+  -h, --help            show this help message and exit
+  --pause-before-export, --no-pause-before-export
+  --compile-option COMPILE_OPTION
+  --preset-field-override PRESET_FIELD_OVERRIDE
+  --preset-option-override PRESET_OPTION_OVERRIDE
+```
+
 ## Setup
+
+You will need to have other things installed.
+Check out the offical Godot docs on compiling.
+
+https://docs.godotengine.org/en/4.4/contributing/development/compiling/index.html
+
+Or, just try and it should say what you're missing.
 
 ### What Jon did to get Windows builds working on Linux
 
