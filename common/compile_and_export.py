@@ -11,15 +11,16 @@ import subprocess
 
 COMMON = Path(__file__).parent
 
-GET_PROJECT_VERSION = COMMON / "get_project_version.py"
+GET_GODOT_SOURCE = str(COMMON / "godot_cloning/get_source.py")
 
-GET_GODOT_SOURCE = COMMON / "godot_cloning/get_source.py"
+GET_PROJECT_VERSION = str(COMMON / "project_parsing/get_project_version.py")
+GET_PRESET_PLATFORM = str(COMMON / "project_parsing/get_preset_platform.py")
 
-CREATE_TEMPLATE = COMMON / "compiling/create_template.py"
-FIND_TEMPLATE = COMMON / "compiling/find_template.py"
+CREATE_TEMPLATE = str(COMMON / "compiling/create_template.py")
+FIND_TEMPLATE = str(COMMON / "compiling/find_template.py")
 
-EXPORT_BACKUP = COMMON / "exporting/export_preset_backup.py"
-EXPORT_MODIFIER = COMMON / "exporting/export_preset_modifier.py"
+EXPORT_BACKUP = str(COMMON / "exporting/export_preset_backup.py")
+EXPORT_MODIFIER = str(COMMON / "exporting/export_preset_modifier.py")
 
 
 def compile_and_export(
@@ -30,6 +31,9 @@ def compile_and_export(
 	export_preset_options_overrides: list[str] = [],
 	pause_before_export: bool = True,
 ) -> None:
+	preset_platform = _get_preset_platform(project_path, preset_name).lower()
+	_ensure_platform_compile_option_set(preset_platform, compile_options)
+
 	homework = _create_key()
 	godot_version = _get_godot_version(project_path)
 	godot_source = _get_godot_source(godot_version)
@@ -39,6 +43,38 @@ def compile_and_export(
 		input("Ready to export. Press Enter to continue...")
 
 	_export(project_path, preset_name, template_path, homework, export_preset_field_overrides, export_preset_options_overrides)
+
+
+def _get_preset_platform(project_path: Path, preset_name: str) -> str:
+	command = [
+		"python", GET_PRESET_PLATFORM,
+		str(project_path),
+		preset_name
+	]
+	print(" ".join(command))
+	return subprocess.run(
+		command,
+		text=True,
+		capture_output=True,
+		check=True
+	).stdout.strip()
+
+
+def _ensure_platform_compile_option_set(platform: str, compile_options: list[str]) -> None:
+	option_already_exists = False
+	correct_option = "platform=" + _preset_to_scons_platform(platform)
+	for i in range(len(compile_options)):
+		if compile_options[i].startswith("platform="):
+			print("\"platform\" key found in compile options, but will be ignored in favour of what's in the export preset.")
+			compile_options[i] = correct_option
+			option_already_exists = True
+
+	if not option_already_exists:
+		compile_options.append(correct_option)
+
+
+def _preset_to_scons_platform(platform: str) -> str:
+	return platform.split(" ")[0].lower()
 
 
 def _get_godot_version(project_path: Path) -> str:
