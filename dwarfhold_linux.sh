@@ -14,4 +14,4 @@ fi
 	--compile-option target=template_release \
 	--compile-option scu_build=yes \
 	--compile-option arch=x86_64 \
-	--preset-field-override export_path=\"/home/jon/Documents/DwarfHold/demo.x86_64\"
+	--preset-field-override export_path=\"/home/jon/Documents/DwarfHold/linux/demo.x86_64\"

@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-from typing import Iterator
+from typing import Iterable, Iterator
 
 TEMPLATES_PATH = "bin"
 
@@ -27,23 +27,24 @@ def _get_all_candidates(godot_source: Path) -> Iterator[Path]:
 
 # region Filtering
 
-def _filter_by_platform(candidates: Iterator[Path], compile_options: dict[str, str]) -> Iterator[Path]:
+def _filter_by_platform(candidates: Iterable[Path], compile_options: dict[str, str]) -> Iterator[Path]:
 	if not "platform" in compile_options:
-		return candidates
+		yield from candidates
+		return
 
-	target = compile_options.get("platform")
-	if not target in EXTENSIONS:
-		return candidates
+	platform = compile_options.get("platform")
+	if not platform in EXTENSIONS:
+		yield from candidates
+		return
 
-	extensions = EXTENSIONS[target]
+	extensions = EXTENSIONS[platform]
 	for candidate in candidates:
 		if candidate.suffix.lower() in extensions:
 			yield candidate
 
 # endregion
 
-
-def _get_best_match(candidates: Iterator[Path], compile_options: dict[str, str]):
+def _get_best_match(candidates: Iterable[Path], compile_options: dict[str, str]):
 	scores = {}
 
 	for candidate in candidates:
@@ -53,6 +54,9 @@ def _get_best_match(candidates: Iterator[Path], compile_options: dict[str, str])
 			if compile_value in candidate_name:
 				score += len(compile_value)
 		scores[candidate] = score / len(candidate_name)
+
+	if len(scores) == 0:
+		raise Exception("No candidates were found!")
 
 	best_match = max(scores, key=lambda candidate: scores[candidate])
 	return best_match
