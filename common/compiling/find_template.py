@@ -25,6 +25,8 @@ def _get_all_candidates(godot_source: Path) -> Iterator[Path]:
 			yield item
 
 
+# region Filtering
+
 def _filter_by_platform(candidates: Iterator[Path], compile_options: dict[str, str]) -> Iterator[Path]:
 	if not "platform" in compile_options:
 		return candidates
@@ -37,6 +39,8 @@ def _filter_by_platform(candidates: Iterator[Path], compile_options: dict[str, s
 	for candidate in candidates:
 		if candidate.suffix.lower() in extensions:
 			yield candidate
+
+# endregion
 
 
 def _get_best_match(candidates: Iterator[Path], compile_options: dict[str, str]):

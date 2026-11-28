@@ -13,6 +13,9 @@ def create_template(godot_source: Path, compile_options: list[str], encryption_k
 	env = os.environ.copy()
 	env["SCRIPT_AES256_ENCRYPTION_KEY"] = encryption_key
 
+	print(f"Building from {str(godot_source.resolve())} with command:")
+	print(f"\033[1m{" ".join(command)}\033[0m")
+
 	subprocess.run(
 		command,
 		cwd=godot_source.resolve(),
