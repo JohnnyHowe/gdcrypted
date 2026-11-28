@@ -1,5 +1,4 @@
 import argparse
-import os
 from pathlib import Path
 import subprocess
 
@@ -13,7 +12,6 @@ def get_source(version: str) -> Path:
 	result = subprocess.run(["python", GET_VERSION, CLONE_DIR], capture_output=True, text=True)
 
 	if result.returncode == 1:
-		print("No git clone exists. Cloning...")
 		subprocess.run(
 			[
 				"python", CLONE_GODOT_SOURCE,
@@ -25,7 +23,6 @@ def get_source(version: str) -> Path:
 
 	found_version = result.stdout.strip()
 	if found_version != version:
-		print(f"Found clone, but it's the wrong version! Changing from {found_version} to {version}...")
 		subprocess.run(
 			[
 				"python",

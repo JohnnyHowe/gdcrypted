@@ -108,7 +108,8 @@ def _export(project_path: Path, preset_name: str, template_path: Path, homework:
 			"--path", str(project_path),
 			preset_name,
 		],
-		env=env
+		env=env,
+		check=True
 	)
 
 	# Restore export config
