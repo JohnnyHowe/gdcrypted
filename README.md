@@ -7,7 +7,7 @@ Easily compile and export **encrypted** Godot projects.
 Run `src/compile_and_export.py`
 
 ```bash
-$ python src/compile_and_export.py --help
+$ python3 src/compile_and_export.py --help
 usage: compile_and_export.py [-h] [--pause-before-export | --no-pause-before-export] [--compile-option COMPILE_OPTION]
                              [--preset-field-override PRESET_FIELD_OVERRIDE] [--preset-option-override PRESET_OPTION_OVERRIDE]
                              project_path preset_name
@@ -23,6 +23,8 @@ options:
   --preset-field-override PRESET_FIELD_OVERRIDE
   --preset-option-override PRESET_OPTION_OVERRIDE
 ```
+
+If your system provides Python 3 as `python` instead, use that command. The scripts use the same interpreter for their subprocesses.
 
 ## Setup
 
@@ -42,5 +44,5 @@ sudo dnf install mingw64-gcc-c++ mingw64-winpthreads-static
 With godot source as cwd
 
 ```bash
-python misc/scripts/install_d3d12_sdk_windows.py
+python3 misc/scripts/install_d3d12_sdk_windows.py
 ```

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
+import sys
 
 
 COMMON = Path(__file__).parent
@@ -42,14 +43,14 @@ def compile_and_export(
 
 
 def _get_godot_version(project_path: Path) -> str:
-	command = ["python", GET_PROJECT_VERSION, str(project_path)]
+	command = [sys.executable, GET_PROJECT_VERSION, str(project_path)]
 	return subprocess.run(command, text=True, capture_output=True).stdout.strip()
 
 
 def _get_godot_source(target_version: str) -> Path:
 	command_result = subprocess.run(
 		[
-			"python",
+			sys.executable,
 			GET_GODOT_SOURCE,
 			target_version,
 		],
@@ -66,7 +67,7 @@ def _create_template(godot_source: Path, compile_options: list[str], homework: s
 
 	subprocess.run(
 		[
-			"python",
+			sys.executable,
 			CREATE_TEMPLATE,
 			str(godot_source),
 			homework,
@@ -75,7 +76,7 @@ def _create_template(godot_source: Path, compile_options: list[str], homework: s
 	)
 
 	template_path_finder_result = subprocess.run(
-		["python", FIND_TEMPLATE, str(godot_source), *compile_options_with_arg_names],
+		[sys.executable, FIND_TEMPLATE, str(godot_source), *compile_options_with_arg_names],
 		capture_output=True,
 		text=True
 	).stdout.strip()
@@ -85,11 +86,11 @@ def _create_template(godot_source: Path, compile_options: list[str], homework: s
 
 def _export(project_path: Path, preset_name: str, template_path: Path, homework: str, export_preset_field_overrides: list[str] = [], export_preset_options_overrides:list[str] = []) -> None:
 	# Back up export config
-	subprocess.run(["python", EXPORT_BACKUP, str(project_path)])
+	subprocess.run([sys.executable, EXPORT_BACKUP, str(project_path)])
 
 	# Inject template
 	subprocess.run([
-		"python", EXPORT_MODIFIER,
+		sys.executable, EXPORT_MODIFIER,
 		str(project_path),
 		preset_name,
 		"--preset-option", f"custom_template/release=\"{str(template_path)}\"",
@@ -113,10 +114,10 @@ def _export(project_path: Path, preset_name: str, template_path: Path, homework:
 	)
 
 	# Restore export config
-	subprocess.run(["python", EXPORT_BACKUP, str(project_path), "--restore"])
+	subprocess.run([sys.executable, EXPORT_BACKUP, str(project_path), "--restore"])
 
 	# Clear export config backup
-	subprocess.run(["python", EXPORT_BACKUP, str(project_path), "--clear"])
+	subprocess.run([sys.executable, EXPORT_BACKUP, str(project_path), "--clear"])
 
 
 def _create_key() -> str:

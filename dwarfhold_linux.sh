@@ -1,4 +1,12 @@
-python src/compile_and_export.py \
+#!/usr/bin/env bash
+
+if command -v python3 >/dev/null 2>&1; then
+	python_cmd=python3
+else
+	python_cmd=python
+fi
+
+"$python_cmd" src/compile_and_export.py \
 	"/home/jon/Projects/dwarfhold/auto-build/godot/" \
 	"linux-release" \
 	--no-pause-before-export \

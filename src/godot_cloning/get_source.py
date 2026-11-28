@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 
 
 CLONE_DIR = Path("~godot-source")
@@ -9,12 +10,12 @@ CLONE_GODOT_SOURCE = Path(__file__).parent / "clone_godot_source.py"
 
 
 def get_source(version: str) -> Path:
-	result = subprocess.run(["python", GET_VERSION, CLONE_DIR], capture_output=True, text=True)
+	result = subprocess.run([sys.executable, GET_VERSION, CLONE_DIR], capture_output=True, text=True)
 
 	if result.returncode == 1:
 		subprocess.run(
 			[
-				"python", CLONE_GODOT_SOURCE,
+				sys.executable, CLONE_GODOT_SOURCE,
 				CLONE_DIR,
 				version
 			]
@@ -25,7 +26,7 @@ def get_source(version: str) -> Path:
 	if found_version != version:
 		subprocess.run(
 			[
-				"python",
+				sys.executable,
 				CLONE_GODOT_SOURCE,
 				CLONE_DIR,
 				version,
