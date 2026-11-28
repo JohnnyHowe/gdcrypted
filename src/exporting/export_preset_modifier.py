@@ -4,13 +4,14 @@ import io
 import json
 from pathlib import Path
 import re
+from typing import Optional
 
 
 def export_preset_modifier(
 	godot_project: Path,
 	preset_name: str,
 	preset_options: list[str],
-	preset_fields: list[str] | None = None,
+	preset_fields: Optional[list[str]] = None,
 ) -> None:
 	if not preset_options and not preset_fields:
 		return

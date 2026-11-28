@@ -7,7 +7,7 @@ else
 fi
 
 "$python_cmd" src/compile_and_export.py \
-	"/home/jon/Projects/dwarfhold/auto-build/godot/" \
+	"../dwarfhold/godot/" \
 	"windows-release" \
 	--no-pause-before-export \
 	--compile-option platform=windows \
