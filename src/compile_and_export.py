@@ -38,6 +38,11 @@ def compile_and_export(
 	editor_executable = _create_editor_executable(godot_source)
 	template_path = _create_template(godot_source, compile_options, homework)
 
+	# print("Importing project")
+	# import_command = [str(editor_executable), "--path", str(project_path), "--headless", "--import", "--quit"]
+	# print("\n" + " ".join(import_command) + "\n")
+	# subprocess.run(import_command)
+
 	if pause_before_export:
 		input("Ready to export. Press Enter to continue...")
 

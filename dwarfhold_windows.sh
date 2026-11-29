@@ -11,7 +11,8 @@ fi
 	"windows-release" \
 	--no-pause-before-export \
 	--compile-option platform=windows \
+	--compile-option arch=x86_64 \
 	--compile-option target=template_release \
 	--compile-option scu_build=yes \
 	--compile-option d3d12=no \
-	--preset-field-override export_path=\"/home/jon/Documents/DwarfHold/windows/demo.exe\"
+	--preset-field-override export_path=\"/Users/jon/Projects/dwarfhold-builds/windows/demo.exe\"
