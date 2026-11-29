@@ -6,7 +6,7 @@ else
 	python_cmd=python
 fi
 
-"$python_cmd" src/compile_and_export.py \
+"$python_cmd" -m src.compile_and_export \
 	"/home/jon/Projects/dwarfhold/auto-build/godot/" \
 	"windows-release" \
 	--no-pause-before-export \

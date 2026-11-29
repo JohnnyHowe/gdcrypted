@@ -7,176 +7,85 @@ import os
 from pathlib import Path
 import secrets
 import subprocess
-import sys
+from typing import Any
+
+from .compiling.create_editor import create_editor
+from .compiling.create_template import create_template
+from .exporting import export_preset_backup
+from .exporting.export_preset_modifier import export_preset_modifier
+from .get_project_version import get_project_version
+from .godot_cloning.get_source import get_source
 
 
-COMMON = Path(__file__).parent
+class Main:
 
-GET_PROJECT_VERSION = COMMON / "get_project_version.py"
+	def __init__(
+		self,
+		project_path: Path,
+		preset_name: str,
+		compile_options: dict[str, Any],
+		export_preset_field_overrides: dict[str, Any],
+		export_preset_options_overrides: dict[str, Any],
+	) -> None:
+		self.project_path = project_path
+		self.preset_name = preset_name
 
-GET_GODOT_SOURCE = COMMON / "godot_cloning/get_source.py"
+		self.compile_options = compile_options
+		self.export_preset_field_overrides = export_preset_field_overrides
+		self.export_preset_options_overrides = export_preset_options_overrides
 
-CREATE_TEMPLATE = COMMON / "compiling/create_template.py"
-FIND_TEMPLATE = COMMON / "compiling/find_template.py"
-CREATE_EDITOR = COMMON / "compiling/create_editor.py"
+	def run(self, pause_before_export: bool = True) -> None:
+		self.godot_version = get_project_version(self.project_path)
 
-EXPORT_BACKUP = COMMON / "exporting/export_preset_backup.py"
-EXPORT_MODIFIER = COMMON / "exporting/export_preset_modifier.py"
+		print("\033[1mGetting Godot Source...\033[0m")
+		self.godot_source = get_source(self.godot_version)
+		print("\033[1mCreating Editor Executable...\033[0m")
+		self.editor_executable = create_editor(self.godot_source)
 
+		secret = self._create_key()
+		print("\033[1mCreating Export Template...\033[0m")
+		self.template_path = create_template(self.godot_source, self.compile_options, secret)
 
-def compile_and_export(
-	project_path: Path,
-	preset_name: str,
-	compile_options: list[str],
-	export_preset_field_overrides: list[str] = [],
-	export_preset_options_overrides: list[str] = [],
-	pause_before_export: bool = True,
-) -> None:
-	homework = _create_key()
-	godot_version = _get_godot_version(project_path)
-	godot_source = _get_godot_source(godot_version)
-	editor_executable = _create_editor_executable(godot_source)
-	template_path = _create_template(godot_source, compile_options, homework)
+		if pause_before_export:
+			input("Ready to export. Press Enter to continue...")
 
-	if pause_before_export:
-		input("Ready to export. Press Enter to continue...")
+		print("\033[1mExporting...\033[0m")
+		self._export(secret)
 
-	_export(editor_executable, project_path, preset_name, template_path, homework, export_preset_field_overrides, export_preset_options_overrides)
+	def _create_key(self) -> str:
+		return secrets.token_hex(32)
 
+	def _export(self, secret: str) -> None:
+		export_preset_backup.backup(self.project_path)
 
-def _get_godot_version(project_path: Path) -> str:
-	command = [sys.executable, str(GET_PROJECT_VERSION), str(project_path)]
-	print("\n" + " ".join(command) + "\n")
-	return subprocess.run(command, text=True, capture_output=True).stdout.strip()
+		try:
+			# Inject template
+			export_preset_modifier(
+				self.project_path,
+				self.preset_name,
+				self.export_preset_options_overrides | {"custom_template/release": self.template_path},
+				preset_fields=self.export_preset_field_overrides,
+			)
 
+			# Export Project
+			env = os.environ.copy()
+			env["SCRIPT_AES256_ENCRYPTION_KEY"] = secret
+			env["GODOT_SCRIPT_ENCRYPTION_KEY"] = secret
+			export_command = [
+				str(self.editor_executable),
+				"--headless", "--export-release",
+				"--path", str(self.project_path),
+				self.preset_name,
+			]
+			print("Exporting project...")
+			print("\n" + " ".join(export_command) + "\n")
+			subprocess.run(export_command, env=env, check=True)
 
-def _get_godot_source(target_version: str) -> Path:
-	command = [sys.executable, str(GET_GODOT_SOURCE), target_version]
-	print("Getting godot source...")
-	print("\n" + " ".join(command) + "\n")
-
-	command_result = subprocess.run(
-		command,
-		text=True,
-		capture_output=True,
-		check=True
-	)
-
-	return Path(command_result.stdout.strip())
-
-
-def _create_editor_executable(godot_source: Path) -> Path:
-	command = [
-		sys.executable,
-		str(CREATE_EDITOR),
-		str(godot_source)
-	]
-	print("Creating editor executable...")
-	print("\n" + " ".join(command) + "\n")
-	result = subprocess.run(
-		command,
-		text=True,
-		capture_output=True,
-		check=True
-	)
-	return Path(result.stdout.strip())
-
-
-def _create_template(godot_source: Path, compile_options: list[str], homework: str) -> Path:
-	""" Returns path to template. """
-	compile_options_with_arg_names = [item for option in compile_options for item in ("--compile-option", option)]
-	compile_command = [
-		sys.executable,
-		str(CREATE_TEMPLATE),
-		str(godot_source),
-		homework,
-		*compile_options_with_arg_names,
-	]
-
-	print("Creating export template...")
-	print("\n" + (" ".join(compile_command)).replace(homework, "[hidden]") + "\n")
-	subprocess.run(
-		compile_command,
-		check=True
-	)
-
-	finder_command = [
-		sys.executable,
-		str(FIND_TEMPLATE),
-		str(godot_source),
-		*compile_options_with_arg_names
-	]
-	print("\n" + " ".join(finder_command) + "\n")
-	template_path_finder_result = subprocess.run(
-		finder_command,
-		capture_output=True,
-		text=True,
-		check=True
-	).stdout.strip()
-
-	return Path(template_path_finder_result)
-
-
-def _export(editor_executable: Path, project_path: Path, preset_name: str, template_path: Path, homework: str, export_preset_field_overrides: list[str] = [], export_preset_options_overrides:list[str] = []) -> None:
-	# Back up export config
-	backup_command = [sys.executable, str(EXPORT_BACKUP), str(project_path)]
-	print("\n" + " ".join(backup_command) + "\n")
-	subprocess.run(
-		backup_command,
-		check=True
-	)
-
-	# Inject template
-	subprocess.run(
-		[
-			sys.executable,
-			str(EXPORT_MODIFIER),
-			str(project_path),
-			preset_name,
-			"--preset-option", f"custom_template/release=\"{str(template_path)}\"",
-			*[item for option in export_preset_field_overrides for item in ("--preset-field", option)],
-			*[item for option in export_preset_options_overrides for item in ("--preset-option", option)]
-		],
-		check=True
-	)
-
-	# Export Project
-	env = os.environ.copy()
-	env["SCRIPT_AES256_ENCRYPTION_KEY"] = homework
-	env["GODOT_SCRIPT_ENCRYPTION_KEY"] = homework
-	export_command = [
-		str(editor_executable),
-		"--headless", "--export-release",
-		"--path", str(project_path),
-		preset_name,
-	]
-	print("Exporting project...")
-	print("\n" + " ".join(export_command) + "\n")
-	subprocess.run(
-		export_command,
-		env=env,
-		check=True
-	)
-
-	# Restore export config
-	restore_command = [sys.executable, str(EXPORT_BACKUP), str(project_path), "--restore"]
-	print("\n" + " ".join(restore_command) + "\n")
-	subprocess.run(
-		restore_command,
-		check=True
-	)
-
-	# Clear export config backup
-	clear_command = [sys.executable, str(EXPORT_BACKUP), str(project_path), "--clear"]
-	print("\n" + " ".join(clear_command) + "\n")
-	subprocess.run(
-		clear_command,
-		check=True
-	)
-
-
-def _create_key() -> str:
-	return secrets.token_hex(32)
+		finally:
+			try:
+				export_preset_backup.restore(self.project_path)
+			finally:
+				export_preset_backup.clear(self.project_path)
 
 
 def _preset_assignment(value: str) -> str:
@@ -184,6 +93,17 @@ def _preset_assignment(value: str) -> str:
 	if not separator or not key:
 		raise argparse.ArgumentTypeError('preset fields and options must be in the form "x=y"')
 	return value
+
+
+def _arg_assignments_to_dict(args: list[str]) -> dict[str, Any]:
+	result = {}
+	for arg in args:
+		parts = arg.split("=")
+		if not len(parts) == 2:
+			raise Exception('Assignment argument must be in form "x=y"')
+		else:
+			result[parts[0]] = parts[1]
+	return result
 
 
 def main() -> None:
@@ -212,13 +132,14 @@ def main() -> None:
 
 	args = parser.parse_args()
 
-	compile_and_export(
+	Main(
 		args.project_path,
 		args.preset_name,
-		args.compile_option,
-		args.preset_field_override,
-		args.preset_option_override,
-		pause_before_export=args.pause_before_export
+		_arg_assignments_to_dict(args.compile_option),
+		_arg_assignments_to_dict(args.preset_field_override),
+		_arg_assignments_to_dict(args.preset_option_override),
+	).run(
+		args.pause_before_export
 	)
 
 

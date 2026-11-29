@@ -1,0 +1,1 @@
+"""Godot source checkout helpers."""

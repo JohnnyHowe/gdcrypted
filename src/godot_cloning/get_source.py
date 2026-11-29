@@ -1,40 +1,21 @@
 import argparse
 from pathlib import Path
-import subprocess
-import sys
+
+from .clone_godot_source import clone_godot_source
+from .get_version import get_version
 
 
 CLONE_DIR = Path("~godot-source")
-GET_VERSION = Path(__file__).parent / "get_version.py"
-CLONE_GODOT_SOURCE = Path(__file__).parent / "clone_godot_source.py"
 
 
 def get_source(version: str) -> Path:
-	result = subprocess.run([sys.executable, GET_VERSION, CLONE_DIR], capture_output=True, text=True)
-
-	if result.returncode == 1:
-		subprocess.run(
-			[
-				sys.executable, CLONE_GODOT_SOURCE,
-				CLONE_DIR,
-				version
-			],
-			check=True
-		)
+	if not (CLONE_DIR / ".git").exists():
+		clone_godot_source(CLONE_DIR, version)
 		return CLONE_DIR
 
-	found_version = result.stdout.strip()
+	found_version = get_version(CLONE_DIR)
 	if found_version != version:
-		subprocess.run(
-			[
-				sys.executable,
-				CLONE_GODOT_SOURCE,
-				CLONE_DIR,
-				version,
-				"--force-clear-destination"
-			],
-			check=True
-		)
+		clone_godot_source(CLONE_DIR, version, force_clear_destination=True)
 
 	return CLONE_DIR
 

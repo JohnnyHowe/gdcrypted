@@ -4,13 +4,14 @@ import io
 import json
 from pathlib import Path
 import re
+from typing import Any
 
 
 def export_preset_modifier(
 	godot_project: Path,
 	preset_name: str,
-	preset_options: list[str],
-	preset_fields: list[str] | None = None,
+	preset_options: dict[str, Any],
+	preset_fields: dict[str, Any],
 ) -> None:
 	if not preset_options and not preset_fields:
 		return
@@ -24,21 +25,19 @@ def export_preset_modifier(
 	if preset_options and not config.has_section(options_section):
 		raise ValueError(f"Options section not found: {options_section}")
 
-	for field in preset_fields or []:
-		key, separator, value = field.partition("=")
-		if not separator or not key:
-			raise ValueError(f"Invalid preset field: {field}")
-		config.set(preset_section, key, value)
+	for key, value in preset_fields.items():
+		config.set(preset_section, key, _preset_value_text(value))
 
-	for option in preset_options:
-		key, separator, value = option.partition("=")
-		if not separator or not key:
-			raise ValueError(f"Invalid preset option: {option}")
-		config.set(options_section, key, value)
+	for key, value in preset_options.items():
+		config.set(options_section, key, _preset_value_text(value))
 
 	output = io.StringIO()
 	config.write(output, space_around_delimiters=False)
 	path.write_text(output.getvalue().replace("\x00", "\n"), encoding="utf-8")
+
+
+def _preset_value_text(value: Any) -> str:
+	return value if isinstance(value, str) else json.dumps(value, default=str)
 
 
 def _get_export_preset_path(godot_project: Path) -> Path:
@@ -92,11 +91,11 @@ def _mask_multiline_strings(contents: str) -> str:
 	return "".join(result)
 
 
-def _preset_assignment(value: str) -> str:
-	key, separator, _ = value.partition("=")
+def _preset_assignment(value: str) -> tuple[str, str]:
+	key, separator, assignment_value = value.partition("=")
 	if not separator or not key:
 		raise argparse.ArgumentTypeError('preset fields and options must be in the form "x=y"')
-	return value
+	return key, assignment_value
 
 
 def _parse_args() -> argparse.Namespace:
@@ -123,6 +122,6 @@ if __name__ == "__main__":
 	export_preset_modifier(
 		args.godot_project,
 		args.preset_name,
-		args.preset_option,
-		preset_fields=args.preset_field,
+		dict(args.preset_option),
+		preset_fields=dict(args.preset_field),
 	)

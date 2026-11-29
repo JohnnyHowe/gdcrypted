@@ -4,11 +4,11 @@ Easily compile and export **encrypted** Godot projects.
 
 ## Usage
 
-Run `src/compile_and_export.py`
+Run the package module from the repository root:
 
 ```bash
-$ python3 src/compile_and_export.py --help
-usage: compile_and_export.py [-h] [--pause-before-export | --no-pause-before-export] [--compile-option COMPILE_OPTION]
+$ python3 -m src.compile_and_export --help
+usage: python3 -m src.compile_and_export [-h] [--pause-before-export | --no-pause-before-export] [--compile-option COMPILE_OPTION]
                              [--preset-field-override PRESET_FIELD_OVERRIDE] [--preset-option-override PRESET_OPTION_OVERRIDE]
                              project_path preset_name
 
@@ -24,7 +24,7 @@ options:
   --preset-option-override PRESET_OPTION_OVERRIDE
 ```
 
-If your system provides Python 3 as `python` instead, use that command. The scripts use the same interpreter for their subprocesses.
+If your system provides Python 3 as `python` instead, use that command. Python helpers are called as imported functions; external tools such as Git, SCons, and Godot still run as subprocesses.
 
 ## Setup
 

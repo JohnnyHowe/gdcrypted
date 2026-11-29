@@ -2,13 +2,17 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+from .find_template import find_template
 
 
-def create_template(godot_source: Path, compile_options: list[str], encryption_key: str) -> None:
+def create_template(godot_source: Path, compile_options: dict[str, str], encryption_key: str) -> Path:
 	_assert_compile_options_contain_required(compile_options)
 	_assert_encryption_key_valid(encryption_key)
 
-	command = _build_command(compile_options)
+	command = [
+		"scons",
+		*[f"{key}={value}" for key, value in compile_options.items()]
+	]
 
 	env = os.environ.copy()
 	env["SCRIPT_AES256_ENCRYPTION_KEY"] = encryption_key
@@ -23,14 +27,15 @@ def create_template(godot_source: Path, compile_options: list[str], encryption_k
 		check=True
 	)
 
+	return find_template(godot_source, compile_options).resolve()
 
-def _assert_compile_options_contain_required(compile_options: list[str]) -> None:
+
+def _assert_compile_options_contain_required(compile_options: dict[str, str]) -> None:
 	required = [
 		"platform",
 		"target",
 	]
-	for option in compile_options:
-		key = option.split("=")[0]
+	for key in compile_options.keys():
 		if key in required:
 			required.remove(key)
 
@@ -42,9 +47,6 @@ def _assert_encryption_key_valid(key: str) -> None:
 	if not len(key) == 64:
 		raise Exception("encryption_key must be a 64 character hex string!")
 
-
-def _build_command(compile_options: list[str]) -> list[str]:
-	return ["scons"] + compile_options
 
 
 def main() -> None:
