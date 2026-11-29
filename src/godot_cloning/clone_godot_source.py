@@ -10,7 +10,7 @@ GODOT_GIT_URL = "https://github.com/godotengine/godot.git"
 def clone_godot_source(destination: Path, branch: str, force_clear_destination: bool = False) -> None:
 	_ensure_dir_clear_and_exists(destination, force_clear_destination)
 	command = _build_command(destination, branch)
-	subprocess.run(command)
+	subprocess.run(command, check=True)
 
 
 def _ensure_dir_clear_and_exists(

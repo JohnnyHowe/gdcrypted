@@ -15,7 +15,8 @@ def create_editor(godot_source: Path) -> Path:
     """ Returns the path to the editor executable. """
     compile_options = ["target=editor", "scu_build=yes"]
     build_command = ["scons", *compile_options]
-    subprocess.run(build_command, cwd=godot_source, capture_output=True, check=True)
+    subprocess.run(build_command, cwd=godot_source, check=True)
+
 
     find_executable_command = [
         sys.executable, FIND_EXECUTABLE,
@@ -29,7 +30,7 @@ def create_editor(godot_source: Path) -> Path:
         check=True
     )
 
-    return Path(find_command_result.stdout.strip())
+    return Path(find_command_result.stdout.strip().splitlines()[-1].strip())
 
 
 def main() -> None:

@@ -58,7 +58,8 @@ def _get_godot_source(target_version: str) -> Path:
 	command_result = subprocess.run(
 		command,
 		text=True,
-		capture_output=True
+		capture_output=True,
+		check=True
 	)
 
 	return Path(command_result.stdout.strip())
@@ -72,7 +73,12 @@ def _create_editor_executable(godot_source: Path) -> Path:
 	]
 	print("Creating editor executable...")
 	print("\n" + " ".join(command) + "\n")
-	result = subprocess.run(command, text=True, capture_output=True)
+	result = subprocess.run(
+		command,
+		text=True,
+		capture_output=True,
+		check=True
+	)
 	return Path(result.stdout.strip())
 
 
@@ -89,7 +95,10 @@ def _create_template(godot_source: Path, compile_options: list[str], homework: s
 
 	print("Creating export template...")
 	print("\n" + (" ".join(compile_command)).replace(homework, "[hidden]") + "\n")
-	subprocess.run(compile_command)
+	subprocess.run(
+		compile_command,
+		check=True
+	)
 
 	finder_command = [
 		sys.executable,
@@ -101,7 +110,8 @@ def _create_template(godot_source: Path, compile_options: list[str], homework: s
 	template_path_finder_result = subprocess.run(
 		finder_command,
 		capture_output=True,
-		text=True
+		text=True,
+		check=True
 	).stdout.strip()
 
 	return Path(template_path_finder_result)
@@ -111,42 +121,58 @@ def _export(editor_executable: Path, project_path: Path, preset_name: str, templ
 	# Back up export config
 	backup_command = [sys.executable, str(EXPORT_BACKUP), str(project_path)]
 	print("\n" + " ".join(backup_command) + "\n")
-	subprocess.run(backup_command)
+	subprocess.run(
+		backup_command,
+		check=True
+	)
 
 	# Inject template
-	subprocess.run([
-		sys.executable,
-		str(EXPORT_MODIFIER),
-		str(project_path),
-		preset_name,
-		"--preset-option", f"custom_template/release=\"{str(template_path)}\"",
-		*[item for option in export_preset_field_overrides for item in ("--preset-field", option)],
-		*[item for option in export_preset_options_overrides for item in ("--preset-option", option)]
-	])
+	subprocess.run(
+		[
+			sys.executable,
+			str(EXPORT_MODIFIER),
+			str(project_path),
+			preset_name,
+			"--preset-option", f"custom_template/release=\"{str(template_path)}\"",
+			*[item for option in export_preset_field_overrides for item in ("--preset-field", option)],
+			*[item for option in export_preset_options_overrides for item in ("--preset-option", option)]
+		],
+		check=True
+	)
 
 	# Export Project
 	env = os.environ.copy()
 	env["SCRIPT_AES256_ENCRYPTION_KEY"] = homework
 	env["GODOT_SCRIPT_ENCRYPTION_KEY"] = homework
 	export_command = [
-			str(editor_executable),
-			"--headless", "--export-release",
-			"--path", str(project_path),
-			preset_name,
-		]
+		str(editor_executable),
+		"--headless", "--export-release",
+		"--path", str(project_path),
+		preset_name,
+	]
 	print("Exporting project...")
 	print("\n" + " ".join(export_command) + "\n")
-	subprocess.run(export_command, env=env)
+	subprocess.run(
+		export_command,
+		env=env,
+		check=True
+	)
 
 	# Restore export config
 	restore_command = [sys.executable, str(EXPORT_BACKUP), str(project_path), "--restore"]
 	print("\n" + " ".join(restore_command) + "\n")
-	subprocess.run(restore_command)
+	subprocess.run(
+		restore_command,
+		check=True
+	)
 
 	# Clear export config backup
 	clear_command = [sys.executable, str(EXPORT_BACKUP), str(project_path), "--clear"]
 	print("\n" + " ".join(clear_command) + "\n")
-	subprocess.run(clear_command)
+	subprocess.run(
+		clear_command,
+		check=True
+	)
 
 
 def _create_key() -> str:

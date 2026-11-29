@@ -20,6 +20,7 @@ def create_template(godot_source: Path, compile_options: list[str], encryption_k
 		command,
 		cwd=godot_source.resolve(),
 		env=env,
+		check=True
 	)
 
 

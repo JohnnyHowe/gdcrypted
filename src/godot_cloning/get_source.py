@@ -18,7 +18,8 @@ def get_source(version: str) -> Path:
 				sys.executable, CLONE_GODOT_SOURCE,
 				CLONE_DIR,
 				version
-			]
+			],
+			check=True
 		)
 		return CLONE_DIR
 
@@ -32,7 +33,7 @@ def get_source(version: str) -> Path:
 				version,
 				"--force-clear-destination"
 			],
-			check=True,
+			check=True
 		)
 
 	return CLONE_DIR
