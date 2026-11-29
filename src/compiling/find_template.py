@@ -33,6 +33,10 @@ def _filter_by_platform(candidates: Iterable[Path], compile_options: dict[str, s
 		return
 
 	platform = compile_options.get("platform")
+	if platform == "macos":
+		yield from (candidate for candidate in candidates if ".macos." in candidate.name)
+		return
+
 	if not platform in EXTENSIONS:
 		yield from candidates
 		return

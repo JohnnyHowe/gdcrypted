@@ -10,11 +10,13 @@ CLONE_DIR = Path("~godot-source")
 
 def get_source(version: str) -> Path:
 	if not (CLONE_DIR / ".git").exists():
+		print("Cloning Godot Source...")
 		clone_godot_source(CLONE_DIR, version)
 		return CLONE_DIR
 
 	found_version = get_version(CLONE_DIR)
 	if found_version != version:
+		print("Returning Found Godot Source...")
 		clone_godot_source(CLONE_DIR, version, force_clear_destination=True)
 
 	return CLONE_DIR
