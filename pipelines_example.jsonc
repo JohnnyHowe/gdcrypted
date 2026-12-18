@@ -55,6 +55,32 @@
                 "default_path": "../builds/windows/demo.exe",
                 "clear_directory": true
             }
+        },
+        {
+            // Run on macOS with Xcode and a universal macos-release preset.
+            "name": "macOS Release",
+            "godot_version": "4.6",
+
+            "editor": {
+                "commands": [
+                    "scons --quiet target=editor scu_build=yes"
+                ]
+            },
+
+            "template": {
+                "commands": [
+                    "scons --quiet platform=macos target=template_release scu_build=yes arch=arm64",
+                    "scons --quiet platform=macos target=template_release scu_build=yes arch=x86_64 generate_bundle=yes"
+                ],
+                "filename": "godot_macos.zip"
+            },
+
+            "export": {
+                "preset": "macos-release",
+                "extra_args": ["--quiet", "--no-header"],
+                "default_path": "../builds/macos/demo.zip",
+                "clear_directory": true
+            }
         }
     ]
 }
