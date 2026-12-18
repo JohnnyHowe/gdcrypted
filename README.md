@@ -57,6 +57,23 @@ The runner loads `template.filename` from Godot's `bin/` directory and temporari
 PCK encryption in the named release preset. Set the preset's encryption include and
 exclude filters in Godot to select the files to encrypt.
 
+### Export commands
+
+Use optional command lists in the pipeline’s `export` section, for example
+
+```json
+"pre_commands": ["python3 scripts/prepare.py"],
+"post_commands": ["python3 scripts/package.py"]
+```
+
+Both lists run in order from the project root. Scripts can read the absolute output
+filename from the `GDCRYPTED_EXPORT_PATH` environment variable, including any
+`--export_path` override. Commands run without a shell.
+
+Pre-export commands run after the template build and before any output cleanup.
+Post-export commands run only after a successful export and preset restoration.
+A failed command stops the pipeline.
+
 ### Godot export arguments
 
 The example sets `export.extra_args` to `["--quiet", "--no-header"]` to suppress

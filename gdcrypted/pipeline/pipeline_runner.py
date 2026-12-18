@@ -44,6 +44,11 @@ class PipelineRunner:
         self.template_path = self.godot_source / "bin" / self.pipeline.template.filename
         logger.debug("Template: %s", self.template_path)
 
+        hook_env = {"GDCRYPTED_EXPORT_PATH": str(self.export_path)}
+        if self.pipeline.export.pre_commands:
+            logger.info("Running pre-export commands", extra={"heading": True})
+            run_commands(self.project_path, self.pipeline.export.pre_commands, env=hook_env)
+
         logger.info("Exporting project", extra={"heading": True})
         export_project(
             project_path=self.project_path,
@@ -55,3 +60,7 @@ class PipelineRunner:
             clear_directory=self.clear_export_directory,
             extra_args=self.pipeline.export.extra_args,
         )
+
+        if self.pipeline.export.post_commands:
+            logger.info("Running post-export commands", extra={"heading": True})
+            run_commands(self.project_path, self.pipeline.export.post_commands, env=hook_env)

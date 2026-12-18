@@ -42,6 +42,8 @@ def _convert_flat_pipeline(entry: dict) -> dict:
 			"filename": entry["template_name"],
 		},
 		"export": {
+			"pre_commands": entry.get("pre_export_commands", []),
+			"post_commands": entry.get("post_export_commands", []),
 			"preset": entry["export_preset_name"],
 			"default_path": entry["default_export_path"],
 			"extra_args": entry.get("export_extra_args", []),

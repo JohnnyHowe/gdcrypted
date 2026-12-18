@@ -20,6 +20,11 @@
 
             "export": {
                 "preset": "linux-release",
+                // Optional commands run from the project root.
+                "pre_commands": [],
+                "post_commands": [
+                    "sh -c 'echo \"$GDCRYPTED_EXPORT_PATH\"'"
+                ],
                 // Optional Godot arguments. Supply each flag and value separately.
                 "extra_args": ["--quiet", "--no-header"],
 

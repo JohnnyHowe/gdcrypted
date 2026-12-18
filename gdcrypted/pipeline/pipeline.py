@@ -25,6 +25,8 @@ class ExportConfig:
 	default_path: str
 	extra_args: list[str] = field(default_factory=list)
 	clear_directory: bool = False
+	pre_commands: list[str] = field(default_factory=list)
+	post_commands: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -47,6 +49,11 @@ class Pipeline:
 		if not isinstance(clear, bool):
 			raise ValueError("export.clear_directory must be a JSON boolean")
 
+		for key in ("pre_commands", "post_commands"):
+			commands = export.get(key, [])
+			if not isinstance(commands, list) or not all(isinstance(c, str) and c.strip() for c in commands):
+				raise ValueError(f"export.{key} must be a list of non-empty strings")
+
 		extra_args = export.get("extra_args", [])
 		if not isinstance(extra_args, list) or not all(isinstance(arg, str) for arg in extra_args):
 			raise ValueError("export.extra_args must be a list of strings")
@@ -67,5 +74,7 @@ class Pipeline:
 				default_path=export["default_path"],
 				extra_args=extra_args,
 				clear_directory=clear,
+				pre_commands=export.get("pre_commands", []),
+				post_commands=export.get("post_commands", []),
 			),
 		)
