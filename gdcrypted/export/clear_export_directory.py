@@ -5,7 +5,7 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
-ALLOWED_FILENAMES = {"crashpad_handler"}
+ALLOWED_FILENAMES = {"crashpad_handler", ".DS_Store"}
 ALLOWED_EXTENSIONS = {
     ".exe", ".pck", ".dll", ".so", ".dylib", ".sh",
     ".x86_64", ".x86_32", ".arm64", ".arm32", ".rv64", ".ppc64", ".loongarch64",
