@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 
-def export_preset_modifier(
+def modify_preset(
 	godot_project: Path,
 	preset_name: str,
 	preset_options: dict[str, Any],
@@ -119,7 +119,7 @@ def _parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
 	args = _parse_args()
-	export_preset_modifier(
+	modify_preset(
 		args.godot_project,
 		args.preset_name,
 		dict(args.preset_option),

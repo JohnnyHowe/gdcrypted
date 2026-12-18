@@ -7,7 +7,7 @@ import subprocess
 GODOT_GIT_URL = "https://github.com/godotengine/godot.git"
 
 
-def clone_godot_source(destination: Path, branch: str, force_clear_destination: bool = False) -> None:
+def clone_source(destination: Path, branch: str, force_clear_destination: bool = False) -> None:
 	_ensure_dir_clear_and_exists(destination, force_clear_destination)
 	command = _build_command(destination, branch)
 	subprocess.run(command, check=True)
@@ -27,7 +27,7 @@ def _ensure_dir_clear_and_exists(
 	elif force or (prompt_user_on_force_requried and _request_rm(path)):
 		shutil.rmtree(path)
 	else:
-		raise Exception("Cannot procced!")
+		raise RuntimeError(f"Clone cancelled. Destination is not empty: {path}")
 
 
 def _request_rm(path: Path) -> bool:
@@ -57,4 +57,4 @@ if __name__ == "__main__":
 	parser.add_argument("--force-clear-destination", action="store_true")
 	args = parser.parse_args()
 
-	clone_godot_source(args.destination, args.branch, args.force_clear_destination)
+	clone_source(args.destination, args.branch, args.force_clear_destination)

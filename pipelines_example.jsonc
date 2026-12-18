@@ -1,0 +1,60 @@
+{
+    "pipelines": [
+        {
+            "name": "Linux Release",
+            "godot_version": "4.6",
+
+            "editor": {
+                "commands": [
+                    "scons --quiet target=editor scu_build=yes"
+                ]
+            },
+
+            "template": {
+                "commands": [
+                    "scons --quiet platform=linux target=template_release scu_build=yes arch=x86_64"
+                ],
+                // Expected filename within Godot's bin directory.
+                "filename": "godot.linuxbsd.template_release.x86_64"
+            },
+
+            "export": {
+                "preset": "linux-release",
+                // Optional Godot arguments. Supply each flag and value separately.
+                "extra_args": ["--quiet", "--no-header"],
+
+                // Absolute or relative to the Godot project root.
+                // Missing directories are created automatically.
+                "default_path": "../builds/linux/demo.x86_64",
+
+                // Clear only if every entry is a file with an allowed export extension.
+                // Ignored when --export_path is supplied.
+                "clear_directory": true
+            }
+        },
+        {
+            "name": "Windows Release",
+            "godot_version": "4.6",
+
+            "editor": {
+                "commands": [
+                    "scons --quiet target=editor scu_build=yes"
+                ]
+            },
+
+            "template": {
+                "commands": [
+                    "scons --quiet platform=windows target=template_release scu_build=yes arch=x86_64 d3d12=no"
+                ],
+                "filename": "godot.windows.template_release.x86_64.exe"
+            },
+
+            "export": {
+                "preset": "windows-release",
+                "extra_args": ["--quiet", "--no-header"],
+                "default_path": "../builds/windows/demo.exe",
+                "clear_directory": true
+            }
+        }
+    ]
+}
