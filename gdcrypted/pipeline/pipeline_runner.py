@@ -16,7 +16,7 @@ class PipelineRunner:
     def __init__(self, pipeline: Pipeline, project_path: Path, export_path: Path | None = None, *, clear_export_directory: bool = False) -> None:
         self.pipeline = pipeline
         self.project_path = project_path.resolve()
-        self.export_path = export_path or self.project_path / pipeline.export.default_path
+        self.export_path = (export_path or self.project_path / pipeline.export.default_path).resolve()
         self.clear_export_directory = clear_export_directory or (
             export_path is None and pipeline.export.clear_directory
         )

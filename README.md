@@ -68,10 +68,11 @@ example `["--log-file", "/tmp/export log.txt"]`. gdcrypted supplies `--headless`
 ### Clearing old exports
 
 Set `export.clear_directory` to `true` to clear the default export directory before
-exporting. Every entry must be a regular file with an extension in
-[`ALLOWED_EXTENSIONS`](gdcrypted/export/clear_export_directory.py). An unknown extension,
+exporting. Every entry must be a regular file with an
+[allowed extension or exact filename](gdcrypted/export/clear_export_directory.py).
+The only allowed extensionless filename is `crashpad_handler`. Any unexpected file,
 subdirectory or link stops the export before any files are deleted. **Unrelated files
-with allowed extensions are also deleted.** Use a dedicated output directory.
+that match these rules are also deleted.** Use a dedicated output directory.
 
 The default is `false`. Supplying `--export_path`
 disables the pipeline setting. Pass `--clear_export_directory` explicitly to clear

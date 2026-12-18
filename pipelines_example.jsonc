@@ -27,7 +27,7 @@
                 // Missing directories are created automatically.
                 "default_path": "../builds/linux/demo.x86_64",
 
-                // Clear only if every entry is a file with an allowed export extension.
+                // Clear only if every file has an allowed extension or exact filename.
                 // Ignored when --export_path is supplied.
                 "clear_directory": true
             }

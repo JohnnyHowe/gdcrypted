@@ -5,6 +5,7 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+ALLOWED_FILENAMES = {"crashpad_handler"}
 ALLOWED_EXTENSIONS = {
     ".exe", ".pck", ".dll", ".so", ".dylib", ".sh",
     ".x86_64", ".x86_32", ".arm64", ".arm32", ".rv64", ".ppc64", ".loongarch64",
@@ -32,7 +33,8 @@ def _validate_export_directory(directory: Path) -> list[Path]:
 
     files = list(directory.iterdir())
     for entry in files:
-        if entry.is_symlink() or not entry.is_file() or entry.suffix.lower() not in ALLOWED_EXTENSIONS:
+        allowed = entry.name in ALLOWED_FILENAMES or entry.suffix.lower() in ALLOWED_EXTENSIONS
+        if entry.is_symlink() or not entry.is_file() or not allowed:
             raise ValueError(f"Cannot clear export directory: unexpected entry {entry}")
     return files
 
