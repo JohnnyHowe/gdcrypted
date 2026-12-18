@@ -1,4 +1,5 @@
 import logging
+import shutil
 from pathlib import Path
 
 
@@ -14,32 +15,47 @@ ALLOWED_EXTENSIONS = {
 
 
 def clear_export_directory(export_path: Path) -> None:
-    """Clear the export file's parent only if every entry is an allowed file."""
+    """Clear the export file's parent only if all entries are allowed."""
     directory = export_path.parent
-    files = _validate_export_directory(directory)
-    if files:
+    entries = _validate_export_directory(directory)
+    if entries:
         logger.warning("Clearing export directory %s", directory.resolve())
-        _delete_files(files)
+        _delete_entries(entries)
+
+
+def _is_link(path: Path) -> bool:
+    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+
+
+def _is_app_bundle(path: Path) -> bool:
+    if path.suffix.lower() != ".app" or not path.is_dir():
+        return False
+    contents = path / "Contents"
+    plist = contents / "Info.plist"
+    return not _is_link(contents) and not _is_link(plist) and plist.is_file()
 
 
 def _validate_export_directory(directory: Path) -> list[Path]:
-    """Collect all allowed files or reject the entire directory before deletion."""
+    """Collect all allowed entries or reject the entire directory before deletion."""
     for parent in (directory, *directory.parents):
-        if parent.is_symlink() or (hasattr(parent, "is_junction") and parent.is_junction()):
+        if _is_link(parent):
             raise ValueError(f"Refusing to clear through a linked directory: {parent}")
 
     if not directory.exists():
         return []
 
-    files = list(directory.iterdir())
-    for entry in files:
+    entries = list(directory.iterdir())
+    for entry in entries:
         allowed = entry.name in ALLOWED_FILENAMES or entry.suffix.lower() in ALLOWED_EXTENSIONS
-        if entry.is_symlink() or not entry.is_file() or not allowed:
+        if _is_link(entry) or not allowed or not (entry.is_file() or _is_app_bundle(entry)):
             raise ValueError(f"Cannot clear export directory: unexpected entry {entry}")
-    return files
+    return entries
 
 
-def _delete_files(files: list[Path]) -> None:
-    """Delete only the files collected during validation."""
-    for path in files:
-        path.unlink()
+def _delete_entries(entries: list[Path]) -> None:
+    """Delete only the entries collected during validation."""
+    for path in entries:
+        if _is_app_bundle(path):
+            shutil.rmtree(path)
+        else:
+            path.unlink()
